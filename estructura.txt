@@ -1,0 +1,20 @@
+==== Ra¡z ====
+backend
+estructura.txt
+frontend
+pagos.wsdl
+start.bat
+start.bat - Acceso directo.lnk
+
+==== Backend ====
+.venv
+data.db
+pagos.wsdl
+server.py
+
+==== Frontend ====
+app.js
+banner.png
+index.html
+PagosX.ico
+styles.css

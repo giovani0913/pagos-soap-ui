@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions 
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="urn:pagos:v1"
+    targetNamespace="urn:pagos:v1"
+    name="PagosService">
+  <types>
+    <xs:schema xmlns:tns="urn:pagos:v1" targetNamespace="urn:pagos:v1" elementFormDefault="qualified">
+      <xs:simpleType name="PaymentStatus">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="TODOS"/> 
+          <xs:enumeration value="APROBADO"/>
+          <xs:enumeration value="RECHAZADO"/>
+          <xs:enumeration value="PENDIENTE"/>
+          <xs:enumeration value="DUPLICADO"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:complexType name="Payment">
+        <xs:sequence>
+          <xs:element name="pagoId" type="xs:string" minOccurs="0"/>
+          <xs:element name="usuarioId" type="xs:string"/>
+          <xs:element name="monto" type="xs:decimal"/>
+          <xs:element name="moneda" type="xs:string"/>
+          <xs:element name="medioPago" type="xs:string"/>
+          <xs:element name="descripcion" type="xs:string" minOccurs="0"/>
+          <xs:element name="estado" type="tns:PaymentStatus" minOccurs="0"/>
+          <xs:element name="creadoEn" type="xs:dateTime" minOccurs="0"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="CreatePaymentRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="usuarioId" type="xs:string"/>
+            <xs:element name="monto" type="xs:decimal"/>
+            <xs:element name="moneda" type="xs:string"/>
+            <xs:element name="medioPago" type="xs:string"/>
+            <xs:element name="descripcion" type="xs:string" minOccurs="0"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreatePaymentResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="payment" type="tns:Payment"/>
+            <xs:element name="idempotencyKey" type="xs:string" minOccurs="0"/>
+            <xs:element name="mensaje" type="xs:string" minOccurs="0"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetPaymentStatusRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="pagoId" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetPaymentStatusResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="payment" type="tns:Payment"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListPaymentsByStatusRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="estado" type="tns:PaymentStatus"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListPaymentsByStatusResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="payments" type="tns:Payment" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ConflictFault">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="code" type="xs:string"/>
+            <xs:element name="message" type="xs:string"/>
+            <xs:element name="idempotencyKey" type="xs:string" minOccurs="0"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </types>
+  <message name="CreatePaymentInput"><part name="parameters" element="tns:CreatePaymentRequest"/></message>
+  <message name="CreatePaymentOutput"><part name="parameters" element="tns:CreatePaymentResponse"/></message>
+  <message name="GetPaymentStatusInput"><part name="parameters" element="tns:GetPaymentStatusRequest"/></message>
+  <message name="GetPaymentStatusOutput"><part name="parameters" element="tns:GetPaymentStatusResponse"/></message>
+  <message name="ListPaymentsByStatusInput"><part name="parameters" element="tns:ListPaymentsByStatusRequest"/></message>
+  <message name="ListPaymentsByStatusOutput"><part name="parameters" element="tns:ListPaymentsByStatusResponse"/></message>
+  <message name="ConflictFaultMessage"><part name="fault" element="tns:ConflictFault"/></message>
+  <portType name="PagosPortType">
+    <operation name="CreatePayment">
+      <input message="tns:CreatePaymentInput"/>
+      <output message="tns:CreatePaymentOutput"/>
+      <fault name="ConflictFault" message="tns:ConflictFaultMessage"/>
+    </operation>
+    <operation name="GetPaymentStatus">
+      <input message="tns:GetPaymentStatusInput"/>
+      <output message="tns:GetPaymentStatusOutput"/>
+    </operation>
+    <operation name="ListPaymentsByStatus">
+      <input message="tns:ListPaymentsByStatusInput"/>
+      <output message="tns:ListPaymentsByStatusOutput"/>
+    </operation>
+  </portType>
+  <binding name="PagosBinding" type="tns:PagosPortType">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+    <operation name="CreatePayment">
+      <soap12:operation soapAction="urn:pagos:v1:CreatePayment" style="document"/>
+      <input><soap12:body use="literal"/></input>
+      <output><soap12:body use="literal"/></output>
+      <fault name="ConflictFault"><soap12:fault name="ConflictFault" use="literal"/></fault>
+    </operation>
+    <operation name="GetPaymentStatus">
+      <soap12:operation soapAction="urn:pagos:v1:GetPaymentStatus" style="document"/>
+      <input><soap12:body use="literal"/></input>
+      <output><soap12:body use="literal"/></output>
+    </operation>
+    <operation name="ListPaymentsByStatus">
+      <soap12:operation soapAction="urn:pagos:v1:ListPaymentsByStatus" style="document"/>
+      <input><soap12:body use="literal"/></input>
+      <output><soap12:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="PagosService">
+    <port name="PagosPort" binding="tns:PagosBinding">
+      <soap12:address location="http://localhost:8080/"/>
+    </port>
+  </service>
+</definitions>

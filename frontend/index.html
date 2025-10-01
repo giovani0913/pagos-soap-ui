@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="PagosX.ico" type="image/x-icon">
+  <title>Pagos SOAP - Demo UI</title>
+  <link rel="stylesheet" href="style.css">
+  
+
+
+</head>
+<body>
+  <div class="container">
+
+    <!-- Hero opcional con imagen -->
+    <div class="hero">
+      <h1>SOAP <span class="badge">Demo UI</span></h1>
+    </div>
+
+    <p class="muted">Interfaz para crear / consultar pagos. Con Idempotency-Key automática para evitar duplicados.</p>
+
+    <div class="grid">
+      <!-- Left: Forms -->
+      <div class="card">
+        <h2>Endpoint</h2>
+        <div class="row">
+          <div>
+            <label for="endpoint">URL del servicio (fijo)</label>
+            <input id="endpoint" value="http://127.0.0.1:8080/" readonly />
+          </div>
+          <div>
+            <label for="idem" class="inline">Idempotency-Key <span class="muted">(auto)</span></label>
+            <input id="idem" placeholder="auto" readonly />
+          </div>
+        </div>
+
+        <h2 style="margin-top:1rem;">Crear pago</h2>
+        <div class="row">
+          <div>
+            <label for="usuarioId">Usuario ID</label>
+            <input id="usuarioId" value="usr_123">
+          </div>
+          <div>
+            <label for="monto">Monto</label>
+            <input id="monto" value="1000.00">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="moneda">Moneda</label>
+            <select id="moneda">
+              <option value="COP" selected>Peso Colombiano (COP)</option>
+              <option value="USD">Dólar Estadounidense (USD)</option>
+              <option value="EUR">Euro (EUR)</option>
+              <option value="MXN">Peso Mexicano (MXN)</option>
+              <option value="BRL">Real Brasileño (BRL)</option>
+            </select>
+          </div>
+          <div>
+            <label for="medioPago">Medio de Pago</label>
+            <select id="medioPago">
+              <option>TC</option>
+              <option>PSE</option>
+              <option>EFECTIVO</option>
+            </select>
+          </div>
+        </div>
+        <label for="descripcion">Descripción</label>
+        <input id="descripcion" placeholder="Compra #A123">
+
+        <div class="actions">
+          <button class="btn primary" id="btnCreate">Crear pago (único)</button>
+          <button class="btn" id="btnRepeat" title="Crea otro pago diferente (nueva Idempotency-Key)">Crear otro</button>
+        </div>
+
+        <h2 style="margin-top:1rem;">Consultar estado</h2>
+        <div class="row">
+          <div>
+            <label for="pagoId">pagoId (auto)</label>
+            <input id="pagoId" placeholder="se llena solo" readonly>
+          </div>
+          <div class="actions" style="align-items:end;">
+            <button class="btn primary" id="btnStatus">GetPaymentStatus</button>
+          </div>
+        </div>
+
+        <h2 style="margin-top:1rem;">Listar pagos por estado</h2>
+        <div class="row">
+          <div>
+            <label for="estado">Estado</label>
+            <select id="estado">
+              <option>TODOS</option>
+              <option>APROBADO</option>
+              <option>PENDIENTE</option>
+              <option>RECHAZADO</option>
+              <option>DUPLICADO</option>
+            </select>
+          </div>
+          <div class="actions" style="align-items:end;">
+            <button class="btn" id="btnList">Listar</button>
+            <button class="btn" id="btnExport" title="Exporta la tabla (filtrada)">Exportar CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Output -->
+      <div class="card">
+        <h2>Salida</h2>
+        <div class="kvs mono">
+          <div>Último pagoId:</div><div id="outPagoId" class="success">—</div>
+          <div>Mensaje:</div><div id="outMsg" class="muted">—</div>
+        </div>
+        <h2 style="margin-top:.8rem;">XML recibido</h2>
+        <pre id="xmlOut" class="mono">—</pre>
+      </div>
+    </div>
+
+    <!-- Tabla de pagos -->
+    <div class="card" id="tablaCard">
+      <div class="tablaHeader">
+        <h2 class="tablaTitle">Tabla de pagos</h2>
+        <div class="tablaControls">
+          <input id="tblSearch" class="search" placeholder="Buscar en la tabla...">
+          <label class="pageSizeLabel">
+            Tamaño:
+            <select id="pageSize">
+              <option>5</option>
+              <option selected>10</option>
+              <option>20</option>
+              <option>50</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="tableWrap">
+        <table class="table" id="paymentsTable">
+          <thead>
+            <tr>
+              <th>pagoId</th>
+              <th>usuarioId</th>
+              <th>monto</th>
+              <th>moneda</th>
+              <th>medioPago</th>
+              <th>descripcion</th>
+              <th>estado</th>
+              <th>creadoEn</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody">
+            <tr><td colspan="8" class="muted">Sin datos. Ejecuta “Listar”.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <button class="btn" id="prevPage">« Anterior</button>
+        <span class="muted" id="pageInfo">Página 0/0</span>
+        <button class="btn" id="nextPage">Siguiente »</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      Si no ves respuesta, revisa que el backend tenga CORS y que el endpoint sea <span class="mono">http://localhost:8080/</span>.
+    </div>
+  </div>
+  
+
+  <script src="app.js"></script>
+  <script src="styles.css"></script>
+  <link rel="stylesheet" href="styles.css">
+</body>
+</html>
